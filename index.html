@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisor de partidas de ajedrez</title>
+<meta name="description" content="Revisa tus partidas de ajedrez con Stockfish en el navegador: clasifica cada jugada, calcula la precisión de cada jugador e importa tus partidas de chess.com o lichess.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%237a4e2d'/%3E%3Crect x='8' y='8' width='24' height='24' fill='%23f0d9b5'/%3E%3Crect x='32' y='32' width='24' height='24' fill='%23f0d9b5'/%3E%3Crect x='32' y='8' width='24' height='24' fill='%23b58863'/%3E%3Crect x='8' y='32' width='24' height='24' fill='%23b58863'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="lib/chessground.base.css">
+<link rel="stylesheet" href="lib/chessground.brown.css">
+<link rel="stylesheet" href="lib/chessground.cburnett.css">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header class="top">
+<div class="wrap">
+  <h1>Revisor de partidas</h1>
+  <p>Trae tus partidas de chess.com o lichess, o pega un PGN, y Stockfish revisa cada jugada aquí mismo, en tu navegador.</p>
+</div>
+</header>
+
+<section class="load wrap" aria-label="Cargar partida">
+  <form class="imp" id="impForm">
+    <label class="sr" for="src">Sitio</label>
+    <select id="src">
+      <option value="chesscom">chess.com</option>
+      <option value="lichess">lichess</option>
+    </select>
+    <label class="sr" for="user">Usuario</label>
+    <input id="user" type="text" placeholder="Tu usuario" autocomplete="username" spellcheck="false" autocapitalize="off">
+    <button class="go" type="submit" id="find">Buscar partidas</button>
+  </form>
+  <div class="ctl">
+    <label class="sr" for="depth">Profundidad del análisis</label>
+    <select id="depth">
+      <option value="12">Rápido · prof. 12</option>
+      <option value="15" selected>Normal · prof. 15</option>
+      <option value="18">Profundo · prof. 18</option>
+    </select>
+  </div>
+  <p class="impmsg muted" id="impmsg" role="status" hidden></p>
+  <div class="games" id="games" hidden></div>
+
+  <label for="pgn" class="sr">PGN de la partida</label>
+  <textarea id="pgn" spellcheck="false" autocomplete="off" placeholder="O pega aquí el PGN completo (o solo las jugadas: 1. e4 e5 2. Cf3 Cc6 …)"></textarea>
+  <div class="ctl">
+    <label class="btn">Abrir .pgn<input type="file" id="file" accept=".pgn,.txt,text/plain"></label>
+    <button id="run" type="button">Analizar PGN</button>
+  </div>
+  <p class="perr" id="perr" role="alert" hidden></p>
+  <p class="hint muted">Para copiar un PGN en chess.com: Compartir → PGN → Copiar. En lichess: Compartir y exportar → PGN. Acepta notación en inglés o en español. <span id="sample">Ahora se muestra una partida de ejemplo: Morphy contra el duque de Brunswick y el conde Isouard (París, 1858).</span></p>
+  <div class="status" id="status" role="status"><span class="bar"><i id="prog"></i></span><span id="msg">Cargando tablero…</span></div>
+</section>
+
+<section class="review wrap" id="review" aria-label="Revisión">
+<div class="boardcol">
+  <div class="player" id="ptop"></div>
+  <div class="bwrap">
+    <div class="ebar" id="ebar" aria-hidden="true"><i></i><b></b></div>
+    <div id="board"></div>
+  </div>
+  <div class="player" id="pbot"></div>
+</div>
+
+<div class="side">
+  <div class="now" id="now" aria-live="polite"></div>
+  <div class="nav">
+    <button id="first" type="button" aria-label="Ir al inicio"><svg viewBox="0 0 24 24"><path d="M5 5h2.5v14H5zM19 5v14L8.5 12z"/></svg></button>
+    <button id="prev" type="button" aria-label="Jugada anterior"><svg viewBox="0 0 24 24"><path d="M17 5v14L6 12z"/></svg></button>
+    <button id="next" type="button" aria-label="Jugada siguiente"><svg viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></svg></button>
+    <button id="last" type="button" aria-label="Ir al final"><svg viewBox="0 0 24 24"><path d="M16.5 5H19v14h-2.5zM5 5v14l10.5-7z"/></svg></button>
+  </div>
+  <div class="nav2">
+    <button id="nextErr" type="button">Siguiente error</button>
+    <button id="flip" type="button">Girar tablero</button>
+    <label class="chk"><input type="checkbox" id="hint"> Flecha del motor</label>
+  </div>
+  <div class="moves" id="moves" aria-label="Lista de jugadas"></div>
+</div>
+</section>
+
+<section class="graph wrap" aria-label="Gráfico de evaluación">
+<h2 id="gtitle">Evolución de la partida</h2>
+<p class="muted">Blanco arriba es ventaja de las blancas. Los puntos marcan imprecisiones, errores y errores graves; haz clic para ir a esa jugada.</p>
+<svg id="chart" tabindex="0" role="img" aria-label="Gráfico de evaluación por jugada"></svg>
+</section>
+
+<section class="sum wrap" aria-label="Resumen">
+<h2>Resumen</h2>
+<div class="stats">
+  <div class="accs" id="accs"></div>
+  <table id="counts"></table>
+</div>
+<div class="ctl" style="margin-top:16px"><button id="copy" type="button">Copiar PGN anotado</button><span id="copied" class="muted" role="status"></span></div>
+<p class="note muted">El análisis corre con Stockfish dentro de tu navegador: la partida no se envía a ningún servidor. Para traer tus partidas, la página consulta la API pública de chess.com o de lichess. Cada jugada se clasifica según cuánta probabilidad de ganar pierde, el mismo criterio que usan chess.com y lichess, así que los resultados pueden variar un poco respecto de esos sitios.</p>
+<p class="note muted">Incluye <a href="https://github.com/official-stockfish/Stockfish">Stockfish</a> (compilado por <a href="https://github.com/nmrugg/stockfish.js">stockfish.js</a>) y <a href="https://github.com/lichess-org/chessground">chessground</a>, con licencia GPLv3, y <a href="https://github.com/jhlywa/chess.js">chess.js</a>, con licencia BSD.</p>
+</section>
+
+<script>
+  // Si los módulos no arrancan (por ejemplo, al abrir el archivo con doble clic), se avisa.
+  setTimeout(function () {
+    if (window.__rv) return;
+    var m = document.getElementById('msg');
+    m.textContent = location.protocol === 'file:'
+      ? 'Esta página necesita un servidor: súbela a GitHub Pages o ábrela con un servidor local (mira el README).'
+      : 'No se pudieron cargar los archivos de la página. Recarga para intentarlo de nuevo.';
+    document.getElementById('status').className = 'status err';
+  }, 8000);
+</script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
