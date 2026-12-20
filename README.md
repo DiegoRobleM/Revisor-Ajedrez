@@ -3,11 +3,16 @@
 Página web que revisa partidas de ajedrez con Stockfish directamente en el navegador, al estilo de la revisión de partidas de chess.com.
 
 - Trae tus partidas recientes de **chess.com** o **lichess** escribiendo tu usuario, o pega un **PGN** (también acepta notación en español: C, A, T, D, R).
-- Clasifica cada jugada: Mejor, Excelente, Buena, Imprecisión, Error, Error grave o Forzada.
-- Calcula la precisión de cada jugador y muestra el momento clave de la partida.
-- Tablero con la mejor jugada como flecha, barra de evaluación y gráfico clicable.
-- **Variantes:** mueve las piezas en el tablero para probar otras jugadas. El motor clasifica cada una y explica qué era mejor; puede responder automáticamente, y «Volver a la partida» regresa al punto donde estabas.
-- Copia la partida como PGN anotado para pegarla en lichess o chess.com.
+- Clasifica cada jugada: Teoría, Mejor, Excelente, Buena, Imprecisión, Error, Error grave o Forzada.
+- **Explica los errores en palabras**: qué material se pierde con la respuesta del rival y qué se ganaba con la mejor jugada.
+- **Teoría de aperturas**: reconoce la apertura y marca hasta qué jugada llegó la teoría (base de datos abierta de lichess).
+- **Precisión por fase**: apertura, medio juego y final, por separado.
+- **Uso del tiempo**: con los relojes del PGN muestra cuánto pensaste cada jugada y cuenta los errores con poco tiempo o jugando muy rápido.
+- **Las 3 mejores jugadas** de cada posición; con un clic se prueba cualquiera.
+- **Variantes**: mueve las piezas para probar otras jugadas; el motor clasifica cada una, puede responder, y «Volver a la partida» regresa al punto donde estabas.
+- **Entrena tus errores**: te lleva a cada posición donde hubo un error y te pide encontrar la jugada correcta, con pista y solución.
+- **Tus patrones**: analiza tus últimas partidas importadas y muestra tu fase más débil, tus aperturas, tu precisión partida a partida y cuántos errores vienen del reloj.
+- Tablero con la mejor jugada como flecha, barra de evaluación, gráfico clicable y PGN anotado para copiar.
 
 Todo el análisis ocurre en tu navegador: las partidas no se envían a ningún servidor.
 
@@ -17,16 +22,19 @@ Todo el análisis ocurre en tu navegador: las partidas no se envían a ningún s
 | --- | --- |
 | `index.html` | Estructura de la página. |
 | `css/styles.css` | Estilos (tema claro y oscuro con `light-dark()`). |
-| `js/app.js` | Toda la lógica: lectura del PGN, motor, clasificación, dibujo e importación. |
+| `js/app.js` | Interfaz: estado de la página, dibujo, eventos, variantes, entrenamiento, importación y patrones. |
+| `js/engine.js` | Stockfish en un Web Worker: protocolo UCI y una fila de trabajos para compartir el motor. |
+| `js/analisis.js` | Lógica sin pantalla: clasificación, fases, reloj, material, explicaciones y estadísticas. |
 | `lib/chess.js` | Reglas del ajedrez y lectura de PGN ([chess.js](https://github.com/jhlywa/chess.js)). |
 | `lib/chessground.*` | Tablero ([chessground](https://github.com/lichess-org/chessground), el de lichess). |
-| `lib/stockfish/` | Motor Stockfish 17.1 compilado a WebAssembly y a asm.js ([stockfish.js](https://github.com/nmrugg/stockfish.js)). |
+| `lib/stockfish/` | Stockfish 17.1 en WebAssembly y asm.js ([stockfish.js](https://github.com/nmrugg/stockfish.js)). |
+| `lib/openings.json` | Aperturas con nombre, generado desde [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0). |
 
-El flujo en `js/app.js`:
+El flujo de una partida:
 
-1. `parse()` lee el PGN y guarda cada posición (FEN) y cada jugada.
-2. `analyze()` le pide a Stockfish, que corre en un Web Worker, la evaluación de cada posición por protocolo UCI (`position fen …` y `go depth …`).
-3. `classifyAll()` convierte cada evaluación a probabilidad de ganar y compara antes y después de cada jugada:
+1. `parse()` (app.js) lee el PGN, guarda cada posición (FEN), cada jugada y el reloj de los comentarios `[%clk …]`.
+2. `analyze()` le pide a Stockfish la evaluación de cada posición (`position fen …` y `go depth …`).
+3. `review()` (analisis.js) convierte cada evaluación a probabilidad de ganar y compara antes y después de cada jugada:
 
    | Pérdida de probabilidad de ganar | Clasificación |
    | --- | --- |
@@ -37,10 +45,10 @@ El flujo en `js/app.js`:
    | Menos de 20 % | Error |
    | 20 % o más | Error grave |
 
-   Si en la partida se jugó la jugada que el motor esperaba, la posición toma la evaluación de la siguiente (que se analizó una jugada más adelante). Así no se marca como error una combinación ganadora que el motor no alcanzaba a ver completa.
+   Las jugadas que siguen el libro de aperturas desde el inicio se marcan como Teoría y no cuentan para la precisión. Si en la partida se jugó la jugada que el motor esperaba, la posición toma la evaluación de la siguiente (analizada una jugada más adelante), para no marcar como error una combinación ganadora que el motor no alcanzaba a ver completa.
 
-4. Las funciones `render…()` dibujan el tablero, la lista de jugadas, la barra, el gráfico y el resumen.
-5. Las variantes viven en el objeto `V` (posiciones, jugadas, evaluaciones y clasificaciones). `onUserMove()` recibe cada jugada del tablero y `evalVariation()` la analiza con el mismo motor: los análisis de la partida y de la variante se turnan en una fila de trabajos dentro de la clase `Engine`.
+4. `explain()` (analisis.js) sigue la línea del motor hasta que el material se estabiliza y describe qué se pierde o qué se ganaba.
+5. Las funciones `render…()` dibujan todo. El tablero tiene tres modos: partida, variante (`V`) y entrenamiento (`T`).
 
 Para importar partidas usa las APIs públicas de [chess.com](https://www.chess.com/news/view/published-data-api) (partidas por mes) y de [lichess](https://lichess.org/api) (NDJSON, un JSON por línea).
 
@@ -62,4 +70,4 @@ Y abre <http://localhost:8000>.
 
 ## Licencia
 
-Este proyecto incluye Stockfish y chessground, que tienen licencia GPLv3, así que el proyecto completo se distribuye bajo **GPLv3** (ver `LICENSE`). chess.js tiene licencia BSD-2-Clause.
+Este proyecto incluye Stockfish y chessground, que tienen licencia GPLv3, así que el proyecto completo se distribuye bajo **GPLv3** (ver `LICENSE`). chess.js tiene licencia BSD-2-Clause y la base de aperturas de lichess es de dominio público (CC0).
