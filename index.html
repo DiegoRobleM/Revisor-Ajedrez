@@ -19,10 +19,16 @@
 <header class="top">
 <div class="wrap">
   <h1>Revisor de partidas</h1>
-  <p>Trae tus partidas de chess.com o lichess, o pega un PGN. Stockfish revisa cada jugada en tu navegador y puedes probar tus propias variantes en el tablero.</p>
+  <p>Revisa tus partidas de chess.com o lichess con Stockfish, resuelve problemas de táctica y aprende con lecciones en el tablero.</p>
+  <nav class="tabs" aria-label="Secciones">
+    <a href="#revisar">Revisar partidas</a>
+    <a href="#problemas">Problemas</a>
+    <a href="#aprender">Aprender</a>
+  </nav>
 </div>
 </header>
 
+<main id="v-revisar">
 <section class="load wrap" aria-label="Cargar partida">
   <form class="imp" id="impForm">
     <label class="sr" for="src">Sitio</label>
@@ -134,6 +140,46 @@
 <div class="status" id="bstatus" role="status"><span class="bar"><i id="bprog"></i></span><span id="bmsg"></span></div>
 <div id="pbody"></div>
 </section>
+</main>
+
+<main id="v-problemas" hidden>
+<section class="review wrap pzv" aria-label="Problemas">
+  <div class="boardcol">
+    <p class="turn" id="pzTurn"></p>
+    <div id="pzBoard" class="sboard"></div>
+  </div>
+  <div class="side">
+    <div class="pzctl">
+      <label class="sr" for="pzTheme">Tema</label><select id="pzTheme"></select>
+      <label class="sr" for="pzDiff">Dificultad</label><select id="pzDiff"></select>
+      <button type="button" id="pzDaily">Problema del día</button>
+    </div>
+    <div class="now"><div class="nowb" id="pzb" aria-live="polite"></div><div class="nowf" id="pzf"></div></div>
+    <div class="figs pzstats" id="pzStats"></div>
+    <p class="muted small">Los problemas vienen de la base abierta de <a href="https://lichess.org/training">lichess.org</a>. Tu nivel se calcula y se guarda en este navegador.</p>
+  </div>
+</section>
+</main>
+
+<main id="v-aprender" hidden>
+<section class="wrap learn" id="lessonList" aria-label="Lecciones">
+  <h2>Aprender</h2>
+  <p class="muted">Lecciones cortas, cada una con ejercicios para resolver en el tablero. Si estás empezando, ve en orden. <span id="lnProgress"></span>.</p>
+  <div class="lcards" id="lessons"></div>
+</section>
+<section class="review wrap" id="lesson" hidden aria-label="Lección">
+  <div class="boardcol">
+    <p class="turn" id="lnTurn"></p>
+    <div id="lnBoard" class="sboard"></div>
+  </div>
+  <div class="side">
+    <button type="button" id="lnBack" class="back">← Todas las lecciones</button>
+    <h2 class="lntitle" id="lnTitle"></h2>
+    <div class="lbody" id="lnBody"></div>
+    <div class="now"><div class="nowb" id="lnb" aria-live="polite"></div><div class="nowf" id="lnf"></div></div>
+  </div>
+</section>
+</main>
 
 <script>
   // Si los módulos no arrancan (por ejemplo, al abrir el archivo con doble clic), se avisa.

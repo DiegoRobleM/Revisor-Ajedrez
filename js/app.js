@@ -4,7 +4,10 @@
  * Archivos de js/:
  *   engine.js    Stockfish en un Web Worker (protocolo UCI y fila de trabajos).
  *   analisis.js  Clasificación de jugadas, fases, reloj, material y estadísticas (sin pantalla).
- *   app.js       Este archivo: estado de la página, dibujo y eventos.
+ *   app.js       Este archivo: revisión de partidas, pestañas y eventos.
+ *   puzzle.js    Tablero de ejercicios que usan Problemas y Aprender.
+ *   problemas.js Sección Problemas (táctica de la base de lichess).
+ *   aprender.js  Sección Aprender; el contenido de las lecciones está en lecciones.js.
  *
  * Flujo de una partida:
  *   parse()    lee el PGN con chess.js y guarda cada posición (FEN), jugada y reloj.
@@ -24,6 +27,8 @@ import {
   CLS, ORDER, BAD, PHASES, SIDE, fig, epd, evalFrom, finalEval, classifyMove, phaseOf,
   bookDepth, openingOf, review, parseClock, clockInfo, fmtTime, sideStats, explain
 } from './analisis.js';
+import { initProblemas } from './problemas.js';
+import { initAprender } from './aprender.js';
 {
 window.__rv = 1;
 const $ = id => document.getElementById(id);
@@ -119,6 +124,28 @@ async function evalPos(fen, ms, tag = 'game', d = depth) {
   return evalFrom(await eng.go(fen, { depth: d, ms, tag }), fen);
 }
 function classifyAll() { ({ F, C } = review(G, E, G.bookN)); }
+
+// Para los ejercicios de Aprender que se corrigen con el motor (sin solución fija).
+const learnCache = new Map();
+function evalCached(fen) {
+  if (!learnCache.has(fen)) learnCache.set(fen, evalPos(fen, 2000, 'learn', 16));
+  return learnCache.get(fen);
+}
+async function judgeMove(fenBefore, m, accept) {
+  await ensureEngine();
+  const a = await evalCached(fenBefore), o = await evalCached(m.after);
+  const c = classifyMove(a, o, { color: m.color, uci: m.lan, legal: 2 }, a.best);
+  const good = ['mejor', 'excelente', 'buena'].includes(c.k), minor = m.piece === 'n' || m.piece === 'b';
+  if (accept === 'win') {
+    const ok = (m.color === 'w' ? o.w : 100 - o.w) >= 85;
+    return { ok, best: a.best, text: ok ? 'mantiene la victoria.' : 'deja escapar la victoria.' };
+  }
+  if (accept === 'develop') {
+    return { ok: minor && good, best: a.best, text: minor && good ? 'desarrolla una pieza a una buena casilla.' : minor ? `${CLS[c.k].t}: hay mejores casillas para esa pieza.` : 'no desarrolla un caballo ni un alfil.' };
+  }
+  return { ok: c.k === 'mejor' || c.k === 'excelente', best: a.best, text: CLS[c.k].t + '.' };
+}
+async function bestFor(fen) { await ensureEngine(); return (await evalCached(fen)).best; }
 
 async function analyze() {
   if (!G) return;
@@ -266,6 +293,7 @@ function boardState() {
 // Solo se reconfigura el tablero cuando cambia la posición, para no cortar una pieza que estés arrastrando.
 let boardKey = '', shapeKey = '';
 function renderBoard() {
+  if (view !== 'revisar') return;   // con la pestaña oculta el tablero no tiene tamaño; se dibuja al volver
   const s = boardState(), ch = new Chess(s.fen), turn = ch.turn() === 'w' ? 'white' : 'black';
   const key = [s.fen, s.p?.uci || s.p?.lan, flipped, s.movable].join('|');
   if (key !== boardKey) {
@@ -979,6 +1007,7 @@ const chartClick = (id, n) => $(id).addEventListener('click', e => {
 chartClick('chart', f => Math.round(f * N()));
 chartClick('tchart', f => Math.min(N(), Math.floor(f * G.plies.length) + 1));
 addEventListener('keydown', e => {
+  if (view !== 'revisar') return;
   if (e.key === 'Escape' && (V || T) && !e.target.closest?.('textarea,input[type=text]')) { V = null; T = null; renderCurrent(); return; }
   if (!G || e.target.closest?.('textarea,input,select') || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key;
@@ -1011,6 +1040,21 @@ async function loadBook() {
     renderSummary(); renderCurrent();
   } catch (e) { /* sin libro solo no se marcan las jugadas de teoría */ }
 }
+/* ---------- Pestañas: Revisar partidas, Problemas y Aprender ---------- */
+const VIEWS = ['revisar', 'problemas', 'aprender'];
+let view = 'revisar', problemas = null, aprender = null;
+const deps = { $, esc, save, read, judge: judgeMove, bestFor };
+function route() {
+  const h = location.hash.slice(1);
+  view = VIEWS.includes(h) ? h : 'revisar';
+  for (const v of VIEWS) $('v-' + v).hidden = v !== view;
+  document.querySelectorAll('.tabs a').forEach(a => a.hash === '#' + view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (view === 'problemas' && !problemas) problemas = initProblemas(deps);
+  if (view === 'aprender' && !aprender) aprender = initAprender(deps);
+  if (view === 'revisar' && cg) { boardKey = shapeKey = ''; renderBoard(); cg.redrawAll(); }
+}
+addEventListener('hashchange', route);
+
 function start() {
   const d = +read('depth');
   depth = DEPTH_TIME[d] ? d : 15; $('depth').value = String(depth);
@@ -1026,10 +1070,11 @@ function start() {
     premovable: { enabled: false },
     drawable: { enabled: false, visible: true }
   });
-  const bro = new ResizeObserver(() => cg.redrawAll()); bro.observe($('board'));
+  const bro = new ResizeObserver(() => { if ($('board').clientWidth) cg.redrawAll(); }); bro.observe($('board'));
   const ro = new ResizeObserver(() => { drawChart(); drawTime(); }); ro.observe($('chart'));
   load(SAMPLE, true);
   loadBook();
+  route();
 }
 start();
 }

@@ -13,6 +13,8 @@ Página web que revisa partidas de ajedrez con Stockfish directamente en el nave
 - **Entrena tus errores**: te lleva a cada posición donde hubo un error y te pide encontrar la jugada correcta, con pista y solución.
 - **Tus patrones**: analiza tus últimas partidas importadas y muestra tu fase más débil, tus aperturas, tu precisión partida a partida y cuántos errores vienen del reloj.
 - Tablero con la mejor jugada como flecha, barra de evaluación, gráfico clicable y PGN anotado para copiar.
+- **Problemas**: táctica de la base abierta de lichess, por tema (mate en 1, tenedor, clavada…) y dificultad, con problema del día, tu nivel calculado con Elo y tu racha.
+- **Aprender**: 8 lecciones (valor de las piezas, tenedor, clavada, descubierta, mate en la última fila, mates básicos, apertura y finales) con ejercicios en el tablero.
 
 Todo el análisis ocurre en tu navegador: las partidas no se envían a ningún servidor.
 
@@ -25,6 +27,10 @@ Todo el análisis ocurre en tu navegador: las partidas no se envían a ningún s
 | `js/app.js` | Interfaz: estado de la página, dibujo, eventos, variantes, entrenamiento, importación y patrones. |
 | `js/engine.js` | Stockfish en un Web Worker: protocolo UCI y una fila de trabajos para compartir el motor. |
 | `js/analisis.js` | Lógica sin pantalla: clasificación, fases, reloj, material, explicaciones y estadísticas. |
+| `js/puzzle.js` | Tablero de ejercicios reutilizable: corrige jugadas, responde por el rival, pistas y solución. |
+| `js/problemas.js` | Sección Problemas: pide problemas a la API de lichess y calcula tu nivel. |
+| `js/aprender.js` | Sección Aprender: lista de lecciones, avance y ejercicios. |
+| `js/lecciones.js` | Contenido de las lecciones. Para agregar una, copia un bloque y cambia el texto y los ejercicios. |
 | `lib/chess.js` | Reglas del ajedrez y lectura de PGN ([chess.js](https://github.com/jhlywa/chess.js)). |
 | `lib/chessground.*` | Tablero ([chessground](https://github.com/lichess-org/chessground), el de lichess). |
 | `lib/stockfish/` | Stockfish 17.1 en WebAssembly y asm.js ([stockfish.js](https://github.com/nmrugg/stockfish.js)). |
@@ -50,7 +56,9 @@ El flujo de una partida:
 4. `explain()` (analisis.js) sigue la línea del motor hasta que el material se estabiliza y describe qué se pierde o qué se ganaba.
 5. Las funciones `render…()` dibujan todo. El tablero tiene tres modos: partida, variante (`V`) y entrenamiento (`T`).
 
-Para importar partidas usa las APIs públicas de [chess.com](https://www.chess.com/news/view/published-data-api) (partidas por mes) y de [lichess](https://lichess.org/api) (NDJSON, un JSON por línea).
+Para importar partidas usa las APIs públicas de [chess.com](https://www.chess.com/news/view/published-data-api) (partidas por mes) y de [lichess](https://lichess.org/api) (NDJSON, un JSON por línea). Los problemas vienen de `https://lichess.org/api/puzzle/next` y `/api/puzzle/daily`; si no hay conexión, se usan los ejercicios de las lecciones.
+
+Las secciones se cambian con el `#` de la dirección: `#revisar`, `#problemas` y `#aprender`.
 
 ## Probarla en tu PC
 
