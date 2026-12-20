@@ -19,7 +19,7 @@
 <header class="top">
 <div class="wrap">
   <h1>Revisor de partidas</h1>
-  <p>Trae tus partidas de chess.com o lichess, o pega un PGN, y Stockfish revisa cada jugada aquí mismo, en tu navegador.</p>
+  <p>Trae tus partidas de chess.com o lichess, o pega un PGN. Stockfish revisa cada jugada en tu navegador y puedes probar tus propias variantes en el tablero.</p>
 </div>
 </header>
 
@@ -62,6 +62,11 @@
   <div class="bwrap">
     <div class="ebar" id="ebar" aria-hidden="true"><i></i><b></b></div>
     <div id="board"></div>
+    <div class="promo" id="promo" hidden>
+      <p>Coronar como</p>
+      <div><button type="button" data-p="q" aria-label="Dama"></button><button type="button" data-p="r" aria-label="Torre"></button><button type="button" data-p="b" aria-label="Alfil"></button><button type="button" data-p="n" aria-label="Caballo"></button></div>
+      <button type="button" class="pcancel">Cancelar</button>
+    </div>
   </div>
   <div class="player" id="pbot"></div>
 </div>
@@ -78,7 +83,9 @@
     <button id="nextErr" type="button">Siguiente error</button>
     <button id="flip" type="button">Girar tablero</button>
     <label class="chk"><input type="checkbox" id="hint"> Flecha del motor</label>
+    <label class="chk"><input type="checkbox" id="reply"> El motor responde</label>
   </div>
+  <p class="tip muted">Mueve las piezas para probar otras jugadas: el motor te dice si cada una es buena o mala, y «Volver a la partida» te regresa a donde estabas.</p>
   <div class="moves" id="moves" aria-label="Lista de jugadas"></div>
 </div>
 </section>

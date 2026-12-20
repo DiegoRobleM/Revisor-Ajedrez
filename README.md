@@ -6,6 +6,7 @@ Página web que revisa partidas de ajedrez con Stockfish directamente en el nave
 - Clasifica cada jugada: Mejor, Excelente, Buena, Imprecisión, Error, Error grave o Forzada.
 - Calcula la precisión de cada jugador y muestra el momento clave de la partida.
 - Tablero con la mejor jugada como flecha, barra de evaluación y gráfico clicable.
+- **Variantes:** mueve las piezas en el tablero para probar otras jugadas. El motor clasifica cada una y explica qué era mejor; puede responder automáticamente, y «Volver a la partida» regresa al punto donde estabas.
 - Copia la partida como PGN anotado para pegarla en lichess o chess.com.
 
 Todo el análisis ocurre en tu navegador: las partidas no se envían a ningún servidor.
@@ -39,6 +40,7 @@ El flujo en `js/app.js`:
    Si en la partida se jugó la jugada que el motor esperaba, la posición toma la evaluación de la siguiente (que se analizó una jugada más adelante). Así no se marca como error una combinación ganadora que el motor no alcanzaba a ver completa.
 
 4. Las funciones `render…()` dibujan el tablero, la lista de jugadas, la barra, el gráfico y el resumen.
+5. Las variantes viven en el objeto `V` (posiciones, jugadas, evaluaciones y clasificaciones). `onUserMove()` recibe cada jugada del tablero y `evalVariation()` la analiza con el mismo motor: los análisis de la partida y de la variante se turnan en una fila de trabajos dentro de la clase `Engine`.
 
 Para importar partidas usa las APIs públicas de [chess.com](https://www.chess.com/news/view/published-data-api) (partidas por mes) y de [lichess](https://lichess.org/api) (NDJSON, un JSON por línea).
 
