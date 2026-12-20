@@ -140,6 +140,10 @@ async function judgeMove(fenBefore, m, accept) {
     const ok = (m.color === 'w' ? o.w : 100 - o.w) >= 85;
     return { ok, best: a.best, text: ok ? 'mantiene la victoria.' : 'deja escapar la victoria.' };
   }
+  if (accept === 'draw') {
+    const ok = (m.color === 'w' ? o.w : 100 - o.w) >= 35;
+    return { ok, best: a.best, text: ok ? 'consigue las tablas.' : 'pierde: ahora el rival gana.' };
+  }
   if (accept === 'develop') {
     return { ok: minor && good, best: a.best, text: minor && good ? 'desarrolla una pieza a una buena casilla.' : minor ? `${CLS[c.k].t}: hay mejores casillas para esa pieza.` : 'no desarrolla un caballo ni un alfil.' };
   }
@@ -1043,7 +1047,13 @@ async function loadBook() {
 /* ---------- Pestañas: Revisar partidas, Problemas y Aprender ---------- */
 const VIEWS = ['revisar', 'problemas', 'aprender'];
 let view = 'revisar', problemas = null, aprender = null;
-const deps = { $, esc, save, read, judge: judgeMove, bestFor };
+// Desde una lección se puede saltar a Problemas con su tema.
+function practice(theme) {
+  save('pzTheme', theme);
+  location.hash = '#problemas';
+  problemas?.setTheme(theme);
+}
+const deps = { $, esc, save, read, judge: judgeMove, bestFor, practice };
 function route() {
   const h = location.hash.slice(1);
   view = VIEWS.includes(h) ? h : 'revisar';

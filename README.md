@@ -14,7 +14,7 @@ Página web que revisa partidas de ajedrez con Stockfish directamente en el nave
 - **Tus patrones**: analiza tus últimas partidas importadas y muestra tu fase más débil, tus aperturas, tu precisión partida a partida y cuántos errores vienen del reloj.
 - Tablero con la mejor jugada como flecha, barra de evaluación, gráfico clicable y PGN anotado para copiar.
 - **Problemas**: táctica de la base abierta de lichess, por tema (mate en 1, tenedor, clavada…) y dificultad, con problema del día, tu nivel calculado con Elo y tu racha.
-- **Aprender**: 8 lecciones (valor de las piezas, tenedor, clavada, descubierta, mate en la última fila, mates básicos, apertura y finales) con ejercicios en el tablero.
+- **Aprender**: 8 lecciones (valor de las piezas, tenedor, clavada, descubierta, mate en la última fila, mates básicos, principios y trampas de apertura, y finales) con 132 ejercicios en el tablero, avance guardado por ejercicio y un botón para practicar más con problemas de lichess del mismo tema.
 
 Todo el análisis ocurre en tu navegador: las partidas no se envían a ningún servidor.
 
@@ -31,6 +31,7 @@ Todo el análisis ocurre en tu navegador: las partidas no se envían a ningún s
 | `js/problemas.js` | Sección Problemas: pide problemas a la API de lichess y calcula tu nivel. |
 | `js/aprender.js` | Sección Aprender: lista de lecciones, avance y ejercicios. |
 | `js/lecciones.js` | Contenido de las lecciones. Para agregar una, copia un bloque y cambia el texto y los ejercicios. |
+| `js/ejercicios.js` | Ejercicios extra de cada lección: generados automáticamente por tema y revisados uno a uno con Stockfish a profundidad 20 (solución única con margen claro), más trampas de apertura conocidas. |
 | `lib/chess.js` | Reglas del ajedrez y lectura de PGN ([chess.js](https://github.com/jhlywa/chess.js)). |
 | `lib/chessground.*` | Tablero ([chessground](https://github.com/lichess-org/chessground), el de lichess). |
 | `lib/stockfish/` | Stockfish 17.1 en WebAssembly y asm.js ([stockfish.js](https://github.com/nmrugg/stockfish.js)). |

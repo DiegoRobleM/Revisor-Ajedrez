@@ -14,7 +14,7 @@ const THEMES = [
   ['fork', 'Tenedor'], ['pin', 'Clavada'], ['skewer', 'Ensartada'], ['discoveredAttack', 'Ataque a la descubierta'],
   ['hangingPiece', 'Pieza colgada'], ['backRankMate', 'Mate en la última fila'], ['sacrifice', 'Sacrificio'],
   ['deflection', 'Desviación'], ['trappedPiece', 'Pieza atrapada'], ['opening', 'Apertura'],
-  ['middlegame', 'Medio juego'], ['endgame', 'Final']
+  ['middlegame', 'Medio juego'], ['endgame', 'Final'], ['pawnEndgame', 'Final de peones']
 ];
 // Nombres en español de los temas que lichess pone a cada problema.
 const NAMES = Object.fromEntries([...THEMES, ['mate', 'Mate'], ['mateIn4', 'Mate en 4'], ['mateIn5', 'Mate en 5 o más'],
@@ -128,5 +128,8 @@ export function initProblemas({ $, esc, save, read }) {
   $('pzDiff').addEventListener('change', e => { save('pzDiff', e.target.value); next(); });
 
   next();
-  return { board: pb };
+  return {
+    board: pb,
+    setTheme(t) { if (THEMES.some(x => x[0] === t) && $('pzTheme').value !== t) { $('pzTheme').value = t; next(); } }
+  };
 }

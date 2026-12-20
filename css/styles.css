@@ -183,3 +183,13 @@ td small{color:var(--mut);font-size:12px}
 .back{justify-self:start}
 .lntitle{font-size:26px}
 .lbody p{margin:0 0 10px}
+
+/* Ejercicios de una lección */
+.exhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.linkbtn{background:none;border:0;color:var(--acc);text-decoration:underline;padding:0 4px;font-weight:600}
+.exnav{display:flex;flex-wrap:wrap;gap:6px;max-height:142px;overflow-y:auto;padding:2px}
+.exnav button{min-height:40px;min-width:44px;padding:0 6px;font-variant-numeric:tabular-nums;font-size:15px}
+.exnav button.ok{background:#22a35a;color:#fff;border-color:transparent}
+.exnav button.cur{outline:3px solid var(--acc);outline-offset:1px}
+.lbar{grid-column:2;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.lbar i{display:block;height:100%;background:#22a35a}

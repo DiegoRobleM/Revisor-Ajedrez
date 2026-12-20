@@ -7,10 +7,14 @@
  *   mode 'engine': cualquier jugada que Stockfish considere correcta según `accept`:
  *        'develop' (desarrollo de caballo o alfil sin perder nada) o 'win' (mantiene la victoria).
  * Las soluciones se revisaron con Stockfish 17.
+ * Al final se agregan los ejercicios extra de ejercicios.js. `practice` es el tema de lichess
+ * que se usa para "Practicar con más problemas".
  */
+import { EXTRA } from './ejercicios.js';
+
 export const LESSONS = [
   {
-    id: 'valores',
+    id: 'valores', practice: 'hangingPiece',
     title: 'Valor de las piezas y piezas colgadas',
     summary: 'Cuánto vale cada pieza y cómo detectar las que quedan sin defensa.',
     body: [
@@ -34,7 +38,7 @@ export const LESSONS = [
     ]
   },
   {
-    id: 'tenedor',
+    id: 'tenedor', practice: 'fork',
     title: 'El tenedor',
     summary: 'Una sola pieza que ataca a dos piezas rivales a la vez.',
     body: [
@@ -58,7 +62,7 @@ export const LESSONS = [
     ]
   },
   {
-    id: 'clavada',
+    id: 'clavada', practice: 'pin',
     title: 'La clavada',
     summary: 'Una pieza que no se puede mover sin exponer a otra más valiosa.',
     body: [
@@ -82,7 +86,7 @@ export const LESSONS = [
     ]
   },
   {
-    id: 'descubierta',
+    id: 'descubierta', practice: 'discoveredAttack',
     title: 'Ataque a la descubierta',
     summary: 'Mover una pieza para destapar el ataque de otra.',
     body: [
@@ -99,7 +103,7 @@ export const LESSONS = [
     ]
   },
   {
-    id: 'ultimafila',
+    id: 'ultimafila', practice: 'backRankMate',
     title: 'Mate en la última fila',
     summary: 'El rey encerrado detrás de sus propios peones.',
     body: [
@@ -123,12 +127,13 @@ export const LESSONS = [
     ]
   },
   {
-    id: 'mates',
+    id: 'mates', practice: 'mateIn1',
     title: 'Mates básicos',
-    summary: 'Mate con dama y rey, el ahogado y el mate de la coz.',
+    summary: 'Mate con dama, con torre, con dos torres, el ahogado y el mate de la coz.',
     body: [
       'Dar mate es atacar al rey de forma que no pueda escapar, tapar el jaque ni capturar la pieza que lo da.',
       'Con dama y rey contra rey, empuja al rey rival al borde y acerca tu rey: la dama da mate apoyada por él. Ojo con el <b>ahogado</b>: si el rival no tiene jugadas legales y no está en jaque, la partida es tablas.',
+      'Con torre y rey, lleva al rey rival al borde y pon tu rey enfrente, con una casilla entre los dos: la torre da mate por el borde. Con <b>dos torres</b> es más fácil todavía: una corta una fila y la otra da jaque en la siguiente, como una escalera.',
       'El <b>mate de la coz</b> lo da un caballo cuando el rey rival está rodeado por sus propias piezas.'
     ],
     exercises: [
@@ -147,12 +152,13 @@ export const LESSONS = [
     ]
   },
   {
-    id: 'apertura',
-    title: 'Principios de apertura',
-    summary: 'Centro, desarrollo y enroque.',
+    id: 'apertura', practice: 'opening',
+    title: 'Principios y trampas de apertura',
+    summary: 'Centro, desarrollo, enroque y las trampas más conocidas.',
     body: [
       'En la apertura busca tres cosas: <b>controlar el centro</b> (las casillas e4, d4, e5 y d5), <b>desarrollar</b> los caballos y alfiles hacia casillas activas y <b>enrocar</b> pronto para poner el rey a salvo.',
-      'Evita mover la misma pieza muchas veces, sacar la dama demasiado temprano y mover peones que debilitan a tu rey, como el de f.'
+      'Evita mover la misma pieza muchas veces, sacar la dama demasiado temprano y mover peones que debilitan a tu rey, como el de f.',
+      'Muchas partidas entre principiantes se deciden por <b>trampas de apertura</b> conocidas. Los ejercicios de esta lección incluyen las más comunes, como el mate del pastor, el mate de Legal o la trampa del elefante: conviene reconocerlas para no caer en ellas y para castigarlas.'
     ],
     exercises: [
       {
@@ -170,13 +176,14 @@ export const LESSONS = [
     ]
   },
   {
-    id: 'finales',
+    id: 'finales', practice: 'pawnEndgame',
     title: 'Finales de rey y peón',
-    summary: 'El rey activo y la oposición.',
+    summary: 'El rey activo, la oposición y cómo defender.',
     body: [
       'En los finales el rey se vuelve una pieza de ataque: llévalo al centro y delante de tus peones.',
       'La <b>oposición</b>: cuando los reyes quedan frente a frente con una casilla entre ellos, el que tiene que mover debe ceder el paso. Tener la oposición (que le toque mover al rival) permite ganar terreno.',
-      'Con rey y peón contra rey, si tu rey llega a la sexta fila delante de su peón (y no es un peón de torre), la partida se gana siempre.'
+      'Con rey y peón contra rey, si tu rey llega a la sexta fila delante de su peón (y no es un peón de torre), la partida se gana siempre.',
+      'Si defiendes, pon tu rey delante del peón rival y busca la oposición: muchas posiciones que parecen perdidas son tablas si el rey no se aleja.'
     ],
     exercises: [
       {
@@ -188,3 +195,5 @@ export const LESSONS = [
     ]
   }
 ];
+
+for (const l of LESSONS) l.exercises.push(...(EXTRA[l.id] || []));
